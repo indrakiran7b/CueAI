@@ -232,6 +232,7 @@ export default function LandingPage() {
             {[
               ["Product", "#agents"],
               ["Platform", "#platform"],
+              ["Download", "/download"],
               ["Pricing", "#pricing"],
               ["Stories", "#stories"],
             ].map(([label, href]) => (
@@ -354,7 +355,7 @@ export default function LandingPage() {
               Get started for free
               <ArrowRight className="h-4 w-4" />
             </Pill>
-            <Pill href="/login" variant="ghost">
+            <Pill href="/download" variant="ghost">
               Download app
             </Pill>
           </motion.div>
@@ -643,7 +644,7 @@ export default function LandingPage() {
           </div>
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
             {[
-              ["Product", ["Agents", "Platform", "Desktop", "Pricing"]],
+              ["Product", ["Agents", "Platform", "Download", "Pricing"]],
               ["Company", ["Stories", "Careers", "Blog", "Contact"]],
               ["Legal", ["Privacy", "Terms", "Security", "Status"]],
             ].map(([title, links]) => (
@@ -654,7 +655,10 @@ export default function LandingPage() {
                 <ul className="mt-3 space-y-2">
                   {(links as string[]).map((l) => (
                     <li key={l}>
-                      <a href="#agents" className="text-sm text-[var(--lp-ink-muted)] hover:text-white">
+                      <a
+                        href={l === "Download" ? "/download" : "#agents"}
+                        className="text-sm text-[var(--lp-ink-muted)] hover:text-white"
+                      >
                         {l}
                       </a>
                     </li>

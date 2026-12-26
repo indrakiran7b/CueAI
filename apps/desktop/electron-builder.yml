@@ -8,6 +8,9 @@ files:
   - dist/**/*
   - dist-electron/**/*
   - package.json
+extraResources:
+  - from: build-resources/web
+    to: web
 win:
   target:
     - target: nsis

@@ -66,4 +66,7 @@ docker compose --env-file docker/.env up --build
 npm run build:web
 npm run build:desktop
 npm run dist -w @cueai/desktop
+npm run dist:win
 ```
+
+Public download page: `/download`. It serves local files from `apps/web/public/downloads/` when present, otherwise the latest GitHub Release assets for Windows `.exe` and macOS `.dmg` builds.

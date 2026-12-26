@@ -15,6 +15,7 @@
     "build:web": "npm run build -w @cueai/web",
     "build:desktop": "npm run build -w @cueai/desktop",
     "dist:desktop": "node scripts/prepare-desktop-web.cjs && npm run dist -w @cueai/desktop",
+    "dist:win": "npm run build:web && node scripts/prepare-desktop-web.cjs && node scripts/dist-win.cjs",
     "start": "npm run start -w @cueai/web",
     "lint": "npm run lint -w @cueai/web",
     "test:e2e": "playwright test",

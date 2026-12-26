@@ -1,0 +1,81 @@
+name: Windows desktop installers
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - "scripts/prepare-desktop-web.cjs"
+      - "scripts/dist-win.cjs"
+      - ".github/workflows/windows-desktop.yml"
+  pull_request:
+    paths:
+      - "apps/desktop/**"
+      - "apps/web/**"
+      - "scripts/prepare-desktop-web.cjs"
+      - "scripts/dist-win.cjs"
+      - ".github/workflows/windows-desktop.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 90
+    env:
+      AUTH_SECRET: cueai-ci-build-secret-not-for-production
+      AUTH_URL: http://127.0.0.1:3000
+      NEXT_PUBLIC_SKIP_AUTH: "false"
+      NEXT_PUBLIC_AUTH_BYPASS: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      CSC_IDENTITY_AUTO_DISCOVERY: "false"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Write web env for production build
+        shell: bash
+        run: |
+          printf '%s\n' \
+            'AUTH_SECRET=cueai-ci-build-secret-not-for-production' \
+            'AUTH_URL=http://127.0.0.1:3000' \
+            'NEXT_PUBLIC_SKIP_AUTH=false' \
+            'NEXT_PUBLIC_AUTH_BYPASS=false' \
+            > apps/web/.env.production
+
+      - name: Build web
+        run: npm run build:web
+
+      - name: Prepare embedded desktop web
+        run: node scripts/prepare-desktop-web.cjs
+
+      - name: Build Windows installers
+        run: node scripts/dist-win.cjs
+
+      - name: Upload Windows installers
+        uses: actions/upload-artifact@v4
+        with:
+          name: cueai-windows-${{ github.run_number }}
+          path: apps/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: cueai-windows-1.0.0-${{ github.run_number }}
+          name: CueAI Windows 1.0.0 (build ${{ github.run_number }})
+          draft: false
+          prerelease: true
+          generate_release_notes: true
+          files: apps/desktop/release/*.exe
