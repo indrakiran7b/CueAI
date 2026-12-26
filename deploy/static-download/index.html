@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Download CueAI Desktop</title>
+    <meta
+      name="description"
+      content="Download the CueAI desktop app for Windows and macOS."
+    />
+    <style>
+      :root {
+        --bg0: #07080c;
+        --bg1: #12141c;
+        --ink: #f4f5f7;
+        --muted: #a7adb8;
+        --accent: #7dd3fc;
+        --card: #141824;
+        --line: #2a3142;
+      }
+      * { box-sizing: border-box; }
+      html, body {
+        margin: 0;
+        min-height: 100%;
+        font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+        color: var(--ink);
+        background:
+          radial-gradient(900px 500px at 15% -10%, rgba(125, 211, 252, 0.18), transparent 60%),
+          linear-gradient(180deg, var(--bg0), var(--bg1));
+      }
+      main { width: min(920px, calc(100% - 40px)); margin: 0 auto; padding: 56px 0 72px; }
+      .brand { letter-spacing: 0.18em; text-transform: uppercase; font-size: 0.78rem; color: var(--muted); }
+      h1 { margin: 14px 0 0; font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; }
+      p.lead { color: var(--muted); line-height: 1.55; max-width: 40rem; }
+      .grid { display: grid; gap: 16px; margin-top: 32px; }
+      @media (min-width: 760px) { .grid { grid-template-columns: 1fr 1fr; } }
+      .card { background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px; }
+      h2 { margin: 0 0 8px; font-size: 1.2rem; }
+      .muted { color: var(--muted); font-size: 0.92rem; }
+      a.btn {
+        display: flex; justify-content: space-between; align-items: center;
+        margin-top: 12px; padding: 12px 14px; border-radius: 14px;
+        background: #fff; color: #111; text-decoration: none; font-weight: 600;
+      }
+      a.btn.secondary { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+      footer { margin-top: 36px; color: var(--muted); font-size: 0.8rem; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="brand">CueAI</div>
+      <h1>Download CueAI Desktop</h1>
+      <p class="lead">
+        Install the CueAI desktop companion for Windows or macOS. Live overlay,
+        privacy mode, and screen context run from the desktop app.
+      </p>
+      <div class="grid">
+        <section class="card">
+          <h2>Windows</h2>
+          <p class="muted" id="windows-status">Looking up the latest Windows installer…</p>
+          <div id="windows-links"></div>
+        </section>
+        <section class="card">
+          <h2>macOS</h2>
+          <p class="muted">Apple Silicon and Intel DMG installers.</p>
+          <a class="btn" href="https://github.com/indrakiran7b/CueAI/releases/download/cueai-macos-1.0.8-11/CueAI-macOS-arm64.dmg">Apple Silicon DMG</a>
+          <a class="btn secondary" href="https://github.com/indrakiran7b/CueAI/releases/download/cueai-macos-1.0.8-11/CueAI-macOS-x64.dmg">Intel DMG</a>
+        </section>
+      </div>
+      <p class="lead" style="margin-top: 28px;">
+        Prefer the browser?
+        <a href="/login" style="color: var(--accent);">Open CueAI on the web</a>
+        ·
+        <a href="https://github.com/indrakiran7b/CueAI/releases" style="color: var(--accent);">All releases</a>
+      </p>
+      <footer>© CueAI</footer>
+    </main>
+    <script>
+      const windowsStatus = document.getElementById("windows-status");
+      const windowsLinks = document.getElementById("windows-links");
+      const localCandidates = [
+        { href: "/downloads/CueAI-Setup-1.0.0.exe", label: "Windows installer" },
+        { href: "/downloads/CueAI-1.0.0-portable.exe", label: "Windows portable" },
+        { href: "/CueAI-Setup-1.0.0.exe", label: "Windows installer" },
+      ];
+
+      function addLink(href, label, secondary) {
+        const a = document.createElement("a");
+        a.className = secondary ? "btn secondary" : "btn";
+        a.href = href;
+        a.textContent = label;
+        windowsLinks.appendChild(a);
+      }
+
+      async function fileExists(href) {
+        try {
+          const res = await fetch(href, { method: "HEAD" });
+          const type = res.headers.get("content-type") || "";
+          return res.ok && !type.includes("text/html");
+        } catch {
+          return false;
+        }
+      }
+
+      async function loadWindows() {
+        for (const candidate of localCandidates) {
+          if (await fileExists(candidate.href)) {
+            addLink(candidate.href, candidate.label, windowsLinks.childElementCount > 0);
+          }
+        }
+        if (windowsLinks.childElementCount) {
+          windowsStatus.textContent = "Windows 10/11 x64";
+          return;
+        }
+        try {
+          const res = await fetch("https://api.github.com/repos/indrakiran7b/CueAI/releases?per_page=20");
+          const releases = await res.json();
+          const match = (releases || []).find((release) =>
+            (release.assets || []).some((asset) => /\.exe$/i.test(asset.name))
+          );
+          if (match) {
+            match.assets
+              .filter((asset) => /\.exe$/i.test(asset.name))
+              .forEach((asset, index) => addLink(asset.browser_download_url, asset.name, index > 0));
+            windowsStatus.textContent = match.name || "Latest Windows build";
+            return;
+          }
+        } catch {
+          /* GitHub API may be unavailable; fall through to releases page. */
+        }
+        windowsStatus.textContent = "Windows installers publish to GitHub Releases.";
+        addLink("https://github.com/indrakiran7b/CueAI/releases", "Open GitHub Releases", false);
+      }
+
+      loadWindows();
+    </script>
+  </body>
+</html>

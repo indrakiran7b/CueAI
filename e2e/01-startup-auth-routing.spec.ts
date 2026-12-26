@@ -36,6 +36,14 @@ test.describe("E2E Flow 1 — Application startup", () => {
     await page.goto("/signup");
     await expect(page.getByRole("heading", { name: /create|start|sign up/i }).first()).toBeVisible();
   });
+
+  test("download page offers CueAI desktop installers", async ({ page }) => {
+    await page.goto("/download");
+    await expect(page.getByRole("heading", { name: /download cueai/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Windows" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "macOS" })).toBeVisible();
+    await expect(page.getByRole("link", { name: /apple silicon|macos/i }).first()).toBeVisible();
+  });
 });
 
 test.describe("E2E Flow 2–4 — Auth and routing", () => {
